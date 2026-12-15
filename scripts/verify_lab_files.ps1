@@ -1,23 +1,12 @@
 <#
-.SYNOPSIS
-    Compute SHA-256 hashes of lab files using built-in PowerShell Get-FileHash.
-
-.DESCRIPTION
-    Standalone demonstration script for ABES Engineering College Project No. 14
-    ("File-Integrity Verification"). Computes SHA-256 digests in read-only mode
-    and optionally exports results to a CSV file.
-
-.EXAMPLE
+  Standalone SHA-256 hashing script using PowerShell Get-FileHash.
+  Usage:
     .\scripts\verify_lab_files.ps1 -Path .\sample_lab_files
     .\scripts\verify_lab_files.ps1 -Path .\sample_lab_files\demo.txt -OutCsv .\reports\ps_hashes.csv
 #>
 
-[CmdletBinding()]
 param(
-    [Parameter(Mandatory = $false)]
     [string]$Path = (Join-Path (Split-Path $PSScriptRoot -Parent) "sample_lab_files"),
-
-    [Parameter(Mandatory = $false)]
     [string]$OutCsv = ""
 )
 
@@ -29,11 +18,10 @@ if (-not (Test-Path -LiteralPath $Path)) {
 }
 
 $item = Get-Item -LiteralPath $Path
-if ($item.PSIsContainer) {
-    $files = Get-ChildItem -LiteralPath $item.FullName -File | Sort-Object Name
-}
-else {
-    $files = @($item)
+$files = if ($item.PSIsContainer) {
+    Get-ChildItem -LiteralPath $item.FullName -File | Sort-Object Name
+} else {
+    @($item)
 }
 
 if ($files.Count -eq 0) {
@@ -43,14 +31,14 @@ if ($files.Count -eq 0) {
 
 $timestamp = Get-Date -Format "yyyy-MM-dd HH:mm:ss"
 $records = foreach ($file in $files) {
-    $hashResult = Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256
+    $res = Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256
     [PSCustomObject]@{
         FileName     = $file.Name
         FilePath     = $file.FullName
         SizeBytes    = $file.Length
         LastModified = $file.LastWriteTime.ToString("yyyy-MM-dd HH:mm:ss")
-        Algorithm    = $hashResult.Algorithm
-        SHA256Hash   = $hashResult.Hash
+        Algorithm    = $res.Algorithm
+        SHA256Hash   = $res.Hash
         CheckedAt    = $timestamp
     }
 }

@@ -1,4 +1,4 @@
-"""Stage 6 verification tests: Tkinter dashboard, file metadata, and verification flows."""
+"""GUI tests for Tkinter dashboard state, baseline actions, and verification flows."""
 
 import tempfile
 import tkinter as tk
@@ -9,18 +9,15 @@ from unittest import mock
 from src import baseline_store, config, gui, history_logger
 
 
-class TestStage6Gui(unittest.TestCase):
-    """Verify GUI widgets, KPI updates, and end-to-end user actions without modals blocking."""
-
-    def setUp(self) -> None:
+class TestGui(unittest.TestCase):
+    def setUp(self):
         self._temp_dir = tempfile.TemporaryDirectory()
         self.root_dir = Path(self._temp_dir.name)
         self.lab_dir = self.root_dir / "lab"
         self.data_dir = self.root_dir / "data"
         self.reports_dir = self.root_dir / "reports"
-        self.lab_dir.mkdir(parents=True, exist_ok=True)
-        self.data_dir.mkdir(parents=True, exist_ok=True)
-        self.reports_dir.mkdir(parents=True, exist_ok=True)
+        for d in (self.lab_dir, self.data_dir, self.reports_dir):
+            d.mkdir(parents=True, exist_ok=True)
 
         self.tk_root = tk.Tk()
         self.tk_root.withdraw()
@@ -36,14 +33,14 @@ class TestStage6Gui(unittest.TestCase):
         )
         self.tk_root.update_idletasks()
 
-    def tearDown(self) -> None:
+    def tearDown(self):
         try:
             self.tk_root.destroy()
         except tk.TclError:
             pass
         self._temp_dir.cleanup()
 
-    def test_initial_dashboard_state_and_tabs(self) -> None:
+    def test_initial_dashboard_state_and_tabs(self):
         self.assertEqual(self.app.notebook.index("end"), 4)
         self.assertEqual(self.app.var_kpi_monitored.get(), "0")
         self.assertEqual(self.app.var_kpi_verified.get(), "0")
@@ -51,7 +48,7 @@ class TestStage6Gui(unittest.TestCase):
         self.assertEqual(self.app.var_kpi_failures.get(), "0")
         self.assertEqual(len(self.app.tree_baselines.get_children()), 0)
 
-    def test_preview_hash_does_not_create_baseline(self) -> None:
+    def test_preview_hash_does_not_create_baseline(self):
         sample = self.lab_dir / "preview_only.txt"
         sample.write_text("Preview SHA-256 content", encoding="utf-8")
 
@@ -62,11 +59,11 @@ class TestStage6Gui(unittest.TestCase):
         self.assertEqual(self.app.var_original_hash.get(), "-")
         self.assertEqual(self.store.count(), 0)
 
-    def test_save_verify_modify_and_missing_flow_updates_dashboard(self) -> None:
+    def test_save_verify_modify_and_missing_flow_updates_dashboard(self):
         sample = self.lab_dir / "demo_file.txt"
         sample.write_text("Initial trusted content", encoding="utf-8")
 
-        # 1. Load & Save Baseline
+        # 1. Save baseline
         self.app.var_selected_path.set(str(sample))
         self.app.var_baseline_notes.set("Lab baseline")
         self.app.on_save_baseline_clicked()
@@ -77,13 +74,13 @@ class TestStage6Gui(unittest.TestCase):
         original_hash = self.app.var_original_hash.get()
         self.assertEqual(len(original_hash), 64)
 
-        # 2. Verify unchanged -> INTEGRITY VERIFIED
+        # 2. Verify unchanged
         self.app.on_verify_file_clicked()
         self.assertEqual(self.app.var_result_banner.get(), config.STATUS_VERIFIED)
         self.assertEqual(self.app.var_kpi_verified.get(), "1")
         self.assertEqual(self.app.var_kpi_failures.get(), "0")
 
-        # 3. Modify file & verify with Expected Change note
+        # 3. Modify and verify as expected update
         sample.write_text("Modified content for lab test", encoding="utf-8")
         self.app.var_expectation.set(config.CHANGE_EXPECTATION_EXPECTED)
         self.app.var_explanation.set("Scheduled lab edit")
@@ -95,13 +92,13 @@ class TestStage6Gui(unittest.TestCase):
         self.assertEqual(self.app.var_kpi_failures.get(), "1")
         self.assertGreaterEqual(len(self.app.tree_recent.get_children()), 3)
 
-        # 4. Move/delete file & verify -> FILE MISSING
+        # 4. Delete file and verify missing status
         sample.unlink()
         self.app.on_verify_file_clicked()
         self.assertEqual(self.app.var_result_banner.get(), config.STATUS_MISSING)
         self.assertEqual(self.app.var_kpi_failures.get(), "2")
 
-    def test_overwrite_confirmation_cancel_preserves_baseline(self) -> None:
+    def test_overwrite_confirmation_cancel_preserves_baseline(self):
         sample = self.lab_dir / "protected.txt"
         sample.write_text("Original version", encoding="utf-8")
 
@@ -113,8 +110,7 @@ class TestStage6Gui(unittest.TestCase):
         with mock.patch("src.gui.messagebox.askyesno", return_value=False):
             self.app.on_save_baseline_clicked()
 
-        still_original = self.store.get_baseline(sample).sha256_hash
-        self.assertEqual(still_original, original_hash)
+        self.assertEqual(self.store.get_baseline(sample).sha256_hash, original_hash)
 
 
 if __name__ == "__main__":

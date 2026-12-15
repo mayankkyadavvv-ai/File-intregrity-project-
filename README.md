@@ -1,74 +1,75 @@
 # File-Integrity Verification Using Cryptographic Hashing (SHA-256)
 
-**Institution:** ABES Engineering College, Ghaziabad — B.Tech CSE (Cybersecurity Domain)  
-**Official Project Reference:** Project No. 14 — *File-Integrity Verification*  
+**Institution:** ABES Engineering College, Ghaziabad - B.Tech CSE (Cybersecurity Domain)  
+**Project Reference:** Project No. 14 - *File-Integrity Verification*  
 **Objective:** *"Use an existing file-integrity or hashing utility to record and compare hashes of selected lab files. Document any changes and explain whether they were expected."*
 
 ---
 
 ## Key Features
 
-- **Authentic SHA-256 Hashing Engine**: Invokes **Windows PowerShell `Get-FileHash -Algorithm SHA256`** in strictly read-only mode (MD5 and SHA-1 are blocked).
-- **Isolated Baseline Storage (`data/baselines.json`)**: Keeps original SHA-256 fingerprints separate from monitored files, uses atomic file writes, and prompts before overwriting any existing baseline.
-- **Accurate Integrity Comparison**: Classifies verification checks into:
+- **SHA-256 Hashing Engine**: Wraps **Windows PowerShell `Get-FileHash -Algorithm SHA256`** in read-only mode (MD5 and SHA-1 are blocked).
+- **Isolated Baseline Store (`data/baselines.json`)**: Keeps baseline hashes separate from monitored files, writes atomically via a temporary file, and asks confirmation before overwriting an existing baseline.
+- **Integrity Comparison & Statuses**: Classifies each check as:
   - `INTEGRITY VERIFIED: Hashes match.`
   - `FILE MODIFIED: Hashes do not match.`
   - `FILE MISSING: Original file cannot be found.`
   - `VERIFICATION ERROR: Unable to read file.`
-- **Expected vs. Unexpected Change Documentation**: Records whether a detected change was authorized/expected or unexpected alongside operator notes.
-- **Persistent Activity History (`data/activity_history.csv`)**: Searchable, filterable audit log with persistent Dashboard KPIs across restarts.
+- **Expected vs. Unexpected Change Notes**: Lets you mark modifications as expected or unexpected along with a written explanation.
+- **CSV Activity History (`data/activity_history.csv`)**: Searchable and filterable history table with live KPI counters saved across restarts.
 - **Report Export (`reports/`)**: Generates non-overwriting single-file and batch verification reports in `.txt` and printable `.html` formats.
-- **Zero External Runtime Dependencies**: Runs natively on Windows 11 with Python 3.10+ (`tkinter`/`ttk`) and Windows PowerShell 5.1.
+- **Standard Library Only**: Runs natively on Windows 10/11 with Python 3.10+ (`tkinter`/`ttk`) and Windows PowerShell 5.1.
 
 ---
 
-## Project Folder Structure
+## Project Structure
 
 ```text
 file-integrity-verifier/
-├── README.md
-├── run_app.bat                          # One-click Windows GUI launcher
-├── requirements-docs.txt                # Optional python-pptx dependency (docs/.venv only)
-├── src/
-│   ├── __init__.py
-│   ├── config.py                        # Paths, SHA-256 settings, status constants
-│   ├── hasher.py                        # PowerShell Get-FileHash SHA-256 engine
-│   ├── baseline_store.py                # Isolated JSON baseline manager
-│   ├── verifier.py                      # Constant-time hash comparison & verdicts
-│   ├── history_logger.py                # Persistent CSV activity log & KPIs
-│   ├── report_generator.py              # TXT & printable HTML report exporter
-│   └── gui.py                           # 4-tab Tkinter/ttk cybersecurity dashboard
-├── scripts/
-│   └── verify_lab_files.ps1             # Standalone PowerShell Get-FileHash CLI demo
-├── sample_lab_files/                    # Authorized local test files for Demos 1–3
-├── data/                                # baselines.json & activity_history.csv
-├── reports/                             # Exported verification reports
-├── tests/                               # 41 automated unittest cases (Stages 2–8)
-├── docs/
-│   ├── ARCHITECTURE.md                  # System architecture & security boundaries
-│   ├── PROJECT_PROGRESS.md              # Stage 1–11 completion record
-│   ├── TEST_CASES_AND_RESULTS.md        # Practical demos & 12 formal test cases
-│   ├── PROJECT_REPORT.md / .html / .pdf # Complete 23-section college report
-│   ├── File_Integrity_Verification_Presentation.pptx  # 12-slide presentation
-│   ├── VIVA_QA_AND_SPEECH.md            # 2-min presentation script & 35 Viva Q&As
-│   └── screenshots/                     # Real GUI & HTML report screenshots
-└── backups/                             # Stage-by-stage backup snapshots
+|-- README.md
+|-- run_app.bat                          # Windows GUI launcher
+|-- requirements-docs.txt                # Optional python-pptx dependency for slides
+|-- src/
+|   |-- __init__.py
+|   |-- config.py                        # Paths, SHA-256 constants, status labels
+|   |-- hasher.py                        # PowerShell Get-FileHash wrapper
+|   |-- baseline_store.py                # Isolated JSON baseline manager
+|   |-- verifier.py                      # Constant-time hash comparison & verdicts
+|   |-- history_logger.py                # Persistent CSV log & KPI metrics
+|   |-- report_generator.py              # TXT & HTML report exporter
+|   `-- gui.py                           # 4-tab Tkinter desktop application
+|-- scripts/
+|   `-- verify_lab_files.ps1             # Standalone PowerShell Get-FileHash CLI script
+|-- sample_lab_files/                    # Sample config & policy files for testing
+|-- data/                                # Runtime baselines.json & activity_history.csv (gitignored)
+|-- reports/                             # Exported reports (gitignored)
+|-- tests/                               # 42 automated unittest cases
+|-- docs/
+|   |-- ARCHITECTURE.md
+|   |-- PROJECT_PROGRESS.md
+|   |-- TEST_CASES_AND_RESULTS.md
+|   |-- PROJECT_REPORT.md / .html / .pdf
+|   |-- FILE_INTEGRITY_LAB_SUMMARY_MONOCHROME.pdf
+|   |-- File_Integrity_Verification_Presentation.pptx
+|   |-- VIVA_QA_AND_SPEECH.md
+|   `-- screenshots/
+`-- backups/                             # Local backup directory (gitignored)
 ```
 
 ---
 
-## How to Run the Application
+## How to Run
 
-### Option 1: Launch the Desktop GUI (Recommended)
-Double-click `run_app.bat` inside the project folder, **or** run from PowerShell:
+### Option 1: Desktop GUI
+Double-click `run_app.bat` inside the repository folder, or run from PowerShell:
 
 ```powershell
-cd C:\Users\Lenovo\.gemini\antigravity\scratch\file-integrity-verifier
+cd path\to\file-integrity-verifier
 python -m src.gui
 ```
 
-### Option 2: Run the Standalone PowerShell Script
-To demonstrate Windows PowerShell `Get-FileHash` directly in the terminal:
+### Option 2: Standalone PowerShell Script
+Compute SHA-256 digests directly in PowerShell:
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\verify_lab_files.ps1 -Path .\sample_lab_files
@@ -81,37 +82,27 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\verify_lab_fil
 
 ---
 
-## How to Reproduce the 3 Lab Demonstrations
+## Lab Demonstration Scenarios
 
-1. **Demonstration 1 (Normal File):**
-   - Open **Monitor & Verify**, browse to `sample_lab_files/lab_security_policy.txt`, click **Generate & Save Baseline Hash**, then click **Verify File Integrity**.
-   - Expected verdict: **`INTEGRITY VERIFIED: Hashes match.`**
-2. **Demonstration 2 (Modified File — Expected & Unexpected):**
-   - Edit `sample_lab_files/app_settings.ini` (authorized change), choose **Expected Change**, add an explanation, and click **Verify File Integrity**.
-   - Edit `sample_lab_files/firewall_rules.conf` (unauthorized tampering), choose **Unexpected Change**, and click **Verify File Integrity**.
-   - Expected verdict: **`FILE MODIFIED: Hashes do not match.`**
-3. **Demonstration 3 (Missing File):**
-   - Move or rename a monitored file after saving its baseline, then run **Verify File Integrity**.
-   - Expected verdict: **`FILE MISSING: Original file cannot be found.`**
-4. **Export Reports:**
-   - Choose `HTML` or `TXT` and click **Generate Report** (or **Export Batch Report** on the Dashboard) to save formatted audit files in `reports/`.
+1. **Normal File Check:** Select `sample_lab_files/lab_security_policy.txt`, save its baseline, and click **Verify File Integrity** -> `INTEGRITY VERIFIED: Hashes match.`
+2. **Modified File (Expected & Unexpected):** Edit `sample_lab_files/app_settings.ini` (select **Expected Change**) or `sample_lab_files/firewall_rules.conf` (select **Unexpected Change**), enter an explanation, and verify -> `FILE MODIFIED: Hashes do not match.`
+3. **Missing File Check:** Move or rename a monitored file after saving its baseline, then verify -> `FILE MISSING: Original file cannot be found.`
+4. **Export Reports:** Select `HTML` or `TXT` and click **Generate Report** (or **Export Batch Report** on the Dashboard).
 
 ---
 
-## Running the Automated Test Suite
+## Running Tests
 
-Run all 41 unit and GUI integration tests:
+Run all 42 unit and GUI tests:
 
 ```powershell
-cd C:\Users\Lenovo\.gemini\antigravity\scratch\file-integrity-verifier
 python -m unittest discover -s tests -v
 ```
 
 ---
 
-## Security & Academic Notes
+## Security Notes
 
-- **SHA-256 Only:** Weak hashing algorithms (`MD5`, `SHA-1`) are explicitly disabled.
-- **Detection vs. Attribution:** Cryptographic hashes prove *whether* file content changed since the baseline was created, not *who* modified it (OS audit logs and NTFS ACLs are needed for user attribution).
-- **Baseline Protection:** Always store and protect `data/baselines.json` separately from monitored directories with appropriate read-only/admin permissions.
-- **Authorized Local Lab Testing Only:** Use only on authorized files within your local test workspace.
+- **SHA-256 Only:** Weak algorithms (`MD5`, `SHA-1`) are blocked.
+- **Detection vs. Attribution:** File hashes confirm *whether* file bytes changed, not *who* modified them (OS audit logs and NTFS ACLs are required for attribution).
+- **Baseline Protection:** Keep `data/baselines.json` separate from monitored folders with read-only or admin permissions in real deployments.

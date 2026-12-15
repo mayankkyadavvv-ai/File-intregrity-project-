@@ -1,7 +1,6 @@
 """File-Integrity Verification Using Cryptographic Hashing (SHA-256).
 
-ABES Engineering College — B.Tech CSE (Cybersecurity Domain)
-Official Project No. 14: File-Integrity Verification
+ABES Engineering College | B.Tech CSE (Cybersecurity Project No. 14)
 """
 
 __version__ = "0.2.0"

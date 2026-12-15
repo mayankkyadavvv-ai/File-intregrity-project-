@@ -304,7 +304,7 @@
 <li><a href="file:///C:/Users/Lenovo/.gemini/antigravity/scratch/file-integrity-verifier/scripts/verify_lab_files.ps1">scripts/verify_lab_files.ps1</a>: Standalone PowerShell script demonstrating direct <code>Get-FileHash</code> execution and optional CSV export.</li>
 </ul>
 <h2>13. Screenshots</h2>
-<p>All screenshots below were captured from actual executions of the application and rendered HTML reports during Stage 8–9 testing:</p>
+<p>All screenshots below were captured from actual executions of the application and rendered HTML reports during live verification testing:</p>
 <ol>
 <li><strong>Cybersecurity Dashboard (Live Monitored Files &amp; Persistent KPIs):</strong><figure class="shot"><img src="screenshots/01_dashboard.png" alt="Dashboard"><figcaption>Dashboard</figcaption></figure></li>
 <li><strong>Demonstration 1 — Normal File (<code>INTEGRITY VERIFIED: Hashes match.</code>):</strong><figure class="shot"><img src="screenshots/02_monitor_verified.png" alt="Verified Result"><figcaption>Verified Result</figcaption></figure></li>
@@ -359,7 +359,7 @@
 </tr>
 </tbody></table>
 <h3>14.2 Automated Unit &amp; Integration Test Suite Summary</h3>
-<p>Running <code>python -m unittest discover -s tests -v</code> executed <strong>42 automated tests</strong> across 7 test modules (<code>test_stage2_structure.py</code> through <code>test_stage8_edge_cases.py</code>), covering NIST SHA-256 vectors (<code>&quot;abc&quot;</code> and 0-byte empty file), special filename characters, avalanche behavior, MD5/SHA-1 rejection, read-only timestamp preservation, baseline overwrite protection, missing/unreadable error handling, persistent CSV reload, non-overwriting report generation, and sync/async Tkinter GUI workflows. All <strong>42/42 tests passed (<code>OK</code>)</strong>.</p>
+<p>Running <code>python -m unittest discover -s tests -v</code> executed <strong>42 automated tests</strong> across 7 test modules (<code>test_structure.py</code> through <code>test_edge_cases.py</code>), covering NIST SHA-256 vectors (<code>&quot;abc&quot;</code> and 0-byte empty file), special filename characters, avalanche behavior, MD5/SHA-1 rejection, read-only timestamp preservation, baseline overwrite protection, missing/unreadable error handling, persistent CSV reload, non-overwriting report generation, and sync/async Tkinter GUI workflows. All <strong>42/42 tests passed (<code>OK</code>)</strong>.</p>
 <p><em>(Detailed 12-row test case matrix is also archived in <code>docs/TEST_CASES_AND_RESULTS.md</code>.)</em></p>
 <h2>15. Advantages</h2>
 <ul>

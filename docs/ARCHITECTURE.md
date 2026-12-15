@@ -1,46 +1,51 @@
-# Project Architecture — File-Integrity Verification Using SHA-256
+# Project Architecture - File-Integrity Verification Using SHA-256
 
 ## 1. Folder Structure
 
 ```text
 file-integrity-verifier/
-├── src/                    # Core Python application modules (stdlib only)
-│   ├── __init__.py         # Package metadata
-│   └── config.py           # Central paths, SHA-256 settings, and status constants
-├── scripts/                # Standalone PowerShell Get-FileHash demonstration scripts (Stage 3+)
-├── data/                   # Isolated baseline records (JSON) & activity log (CSV)
-├── sample_lab_files/       # Local authorized sample files for testing & demonstrations
-├── reports/                # Exported integrity verification reports
-├── tests/                  # Automated unittest suite verifying each stage
-├── docs/                   # Architecture, stage progress tracker, report, PPTX, Viva Q&A
-└── backups/                # Pre-modification snapshots before major stage edits
+|-- src/                    # Core Python modules (standard library only)
+|   |-- __init__.py         # Package metadata
+|   |-- config.py           # Central paths, SHA-256 settings, and status constants
+|   |-- hasher.py           # Read-only PowerShell Get-FileHash wrapper
+|   |-- baseline_store.py   # Isolated JSON baseline manager
+|   |-- verifier.py         # Constant-time hash verification & change notes
+|   |-- history_logger.py   # Persistent CSV activity log & KPI counters
+|   |-- report_generator.py # TXT and printable HTML report builder
+|   `-- gui.py              # 4-tab Tkinter desktop dashboard
+|-- scripts/                # Standalone PowerShell Get-FileHash CLI script
+|-- data/                   # Isolated baseline records (JSON) & activity log (CSV)
+|-- sample_lab_files/       # Local authorized sample files for demonstrations
+|-- reports/                # Exported integrity verification reports
+|-- tests/                  # 42 automated unittest cases
+`-- docs/                   # Architecture, test matrix, report, slides, Viva Q&A
 ```
 
 ## 2. Logical Data Flow
 
 ```text
 [Selected Lab File] (read-only)
-        │
-        ▼
-[Windows PowerShell Get-FileHash -Algorithm SHA256]  (Stage 3: src/hasher.py)
-        │
-        ├──► Save Baseline ──► [data/baselines.json]    (Stage 4: src/baseline_store.py)
-        │
-        └──► Verify Integrity (compare current vs. baseline) (Stage 5: src/verifier.py)
-                   │
-                   ├──► INTEGRITY VERIFIED: Hashes match.
-                   ├──► FILE MODIFIED: Hashes do not match. (+ Expected / Unexpected note)
-                   ├──► FILE MISSING: Original file cannot be found.
-                   └──► VERIFICATION ERROR: Unable to read file.
-                             │
-                             ├──► [data/activity_history.csv] (Stage 7)
-                             └──► [reports/*.txt | *.html]     (Stage 7)
+        |
+        v
+[Windows PowerShell Get-FileHash -Algorithm SHA256]  (src/hasher.py)
+        |
+        +--> Save Baseline --> [data/baselines.json]    (src/baseline_store.py)
+        |
+        `--> Verify Integrity (current vs. baseline)    (src/verifier.py)
+                   |
+                   +--> INTEGRITY VERIFIED: Hashes match.
+                   +--> FILE MODIFIED: Hashes do not match. (+ Expected / Unexpected note)
+                   +--> FILE MISSING: Original file cannot be found.
+                   `--> VERIFICATION ERROR: Unable to read file.
+                             |
+                             +--> [data/activity_history.csv] (src/history_logger.py)
+                             `--> [reports/*.txt | *.html]     (src/report_generator.py)
 ```
 
-## 3. Built-in Security Design Principles
+## 3. Built-in Security Principles
 
-1. **Trusted Algorithm Only**: Uses `SHA256` exclusively; weak/broken algorithms (`MD5`, `SHA1`) are excluded.
+1. **SHA-256 Only**: Weak/broken algorithms (`MD5`, `SHA1`) are explicitly rejected.
 2. **Read-Only File Handling**: Hashing reads bytes without altering timestamps, permissions, or file contents.
-3. **Baseline Isolation**: Baseline records (`data/baselines.json`) are stored separately from monitored lab files (`sample_lab_files/`) and must be protected against unauthorized edits.
-4. **Expected vs. Unexpected Documentation**: Records whether a detected modification was authorized/expected or unexpected, directly fulfilling Official Project No. 14's requirement.
-5. **Attribution Awareness**: Cryptographic hashes detect *whether* a file changed, not *who* changed it (OS audit logs/access controls are required for attribution).
+3. **Baseline Isolation**: Baseline records (`data/baselines.json`) stay separated from monitored lab files (`sample_lab_files/`) and should be protected against unauthorized writes.
+4. **Expected vs. Unexpected Documentation**: Records whether a modification was expected or unexpected with operator notes.
+5. **Attribution Awareness**: Cryptographic hashes prove *whether* a file changed, not *who* modified it (OS audit logs and NTFS ACLs are needed for attribution).

@@ -204,7 +204,7 @@ The project source code is organized into clean, single-responsibility modules i
 
 ## 13. Screenshots
 
-All screenshots below were captured from actual executions of the application and rendered HTML reports during Stage 8–9 testing:
+All screenshots below were captured from actual executions of the application and rendered HTML reports during live verification testing:
 
 1. **Cybersecurity Dashboard (Live Monitored Files & Persistent KPIs):**  
    ![Dashboard](screenshots/01_dashboard.png)
@@ -238,7 +238,7 @@ All screenshots below were captured from actual executions of the application an
 
 ### 14.2 Automated Unit & Integration Test Suite Summary
 
-Running `python -m unittest discover -s tests -v` executed **42 automated tests** across 7 test modules (`test_stage2_structure.py` through `test_stage8_edge_cases.py`), covering NIST SHA-256 vectors (`"abc"` and 0-byte empty file), special filename characters, avalanche behavior, MD5/SHA-1 rejection, read-only timestamp preservation, baseline overwrite protection, missing/unreadable error handling, persistent CSV reload, non-overwriting report generation, and sync/async Tkinter GUI workflows. All **42/42 tests passed (`OK`)**.
+Running `python -m unittest discover -s tests -v` executed **42 automated tests** across 7 test modules (`test_structure.py` through `test_edge_cases.py`), covering NIST SHA-256 vectors (`"abc"` and 0-byte empty file), special filename characters, avalanche behavior, MD5/SHA-1 rejection, read-only timestamp preservation, baseline overwrite protection, missing/unreadable error handling, persistent CSV reload, non-overwriting report generation, and sync/async Tkinter GUI workflows. All **42/42 tests passed (`OK`)**.
 
 *(Detailed 12-row test case matrix is also archived in `docs/TEST_CASES_AND_RESULTS.md`.)*
 

@@ -1,4 +1,4 @@
-"""Stage 8 regression tests: report collision protection and corrupted store GUI guards."""
+"""Edge-case and async UI regression tests."""
 
 import tempfile
 import time
@@ -10,41 +10,33 @@ from unittest import mock
 from src import baseline_store, config, gui, history_logger, report_generator, verifier
 
 
-class TestStage8EdgeCases(unittest.TestCase):
-    """Verify edge-case bug fixes discovered during Stage 8 practical auditing."""
-
-    def setUp(self) -> None:
+class TestEdgeCases(unittest.TestCase):
+    def setUp(self):
         self._temp_dir = tempfile.TemporaryDirectory()
         self.root = Path(self._temp_dir.name)
         self.lab_dir = self.root / "lab"
         self.data_dir = self.root / "data"
         self.reports_dir = self.root / "reports"
-        self.lab_dir.mkdir(parents=True, exist_ok=True)
-        self.data_dir.mkdir(parents=True, exist_ok=True)
-        self.reports_dir.mkdir(parents=True, exist_ok=True)
+        for d in (self.lab_dir, self.data_dir, self.reports_dir):
+            d.mkdir(parents=True, exist_ok=True)
 
-    def tearDown(self) -> None:
+    def tearDown(self):
         self._temp_dir.cleanup()
 
-    def test_rapid_reports_never_overwrite_earlier_reports(self) -> None:
+    def test_rapid_reports_never_overwrite_earlier_reports(self):
         sample = self.lab_dir / "rapid.txt"
         sample.write_text("rapid check", encoding="utf-8")
         store = baseline_store.BaselineStore(self.data_dir / "baselines.json")
         store.create_baseline_for_file(sample)
-        engine = verifier.IntegrityVerifier(store)
-        res = engine.verify_file(sample)
+        res = verifier.IntegrityVerifier(store).verify_file(sample)
 
-        p1 = report_generator.generate_single_report(
-            res, output_dir=self.reports_dir, format_type="txt"
-        )
-        p2 = report_generator.generate_single_report(
-            res, output_dir=self.reports_dir, format_type="txt"
-        )
+        p1 = report_generator.generate_single_report(res, output_dir=self.reports_dir, format_type="txt")
+        p2 = report_generator.generate_single_report(res, output_dir=self.reports_dir, format_type="txt")
         self.assertNotEqual(p1, p2)
         self.assertTrue(p1.is_file())
         self.assertTrue(p2.is_file())
 
-    def test_gui_handles_corrupted_baseline_json_gracefully(self) -> None:
+    def test_gui_handles_corrupted_baseline_json_gracefully(self):
         bad_json = self.data_dir / "baselines.json"
         bad_json.write_text("{corrupt", encoding="utf-8")
         sample = self.lab_dir / "test.txt"
@@ -57,9 +49,7 @@ class TestStage8EdgeCases(unittest.TestCase):
                 app = gui.FileIntegrityApp(
                     root=tk_root,
                     store=baseline_store.BaselineStore(bad_json),
-                    history_store=history_logger.HistoryLogger(
-                        self.data_dir / "activity_history.csv"
-                    ),
+                    history_store=history_logger.HistoryLogger(self.data_dir / "activity_history.csv"),
                     reports_dir=self.reports_dir,
                     sync_mode=True,
                 )
@@ -71,7 +61,7 @@ class TestStage8EdgeCases(unittest.TestCase):
         finally:
             tk_root.destroy()
 
-    def test_history_filter_empty_resets_detail_panel(self) -> None:
+    def test_history_filter_empty_resets_detail_panel(self):
         sample = self.lab_dir / "filter_demo.txt"
         sample.write_text("hello", encoding="utf-8")
         store = baseline_store.BaselineStore(self.data_dir / "baselines.json")
@@ -81,11 +71,8 @@ class TestStage8EdgeCases(unittest.TestCase):
         tk_root.withdraw()
         try:
             app = gui.FileIntegrityApp(
-                root=tk_root,
-                store=store,
-                history_store=logger,
-                reports_dir=self.reports_dir,
-                sync_mode=True,
+                root=tk_root, store=store, history_store=logger,
+                reports_dir=self.reports_dir, sync_mode=True,
             )
             app.var_selected_path.set(str(sample))
             app.on_save_baseline_clicked()
@@ -101,7 +88,7 @@ class TestStage8EdgeCases(unittest.TestCase):
         finally:
             tk_root.destroy()
 
-    def test_async_threaded_background_execution(self) -> None:
+    def test_async_threaded_background_execution(self):
         sample = self.lab_dir / "async_demo.txt"
         sample.write_text("Thread-safe async check", encoding="utf-8")
         store = baseline_store.BaselineStore(self.data_dir / "baselines.json")
@@ -111,14 +98,11 @@ class TestStage8EdgeCases(unittest.TestCase):
         tk_root.withdraw()
         try:
             app = gui.FileIntegrityApp(
-                root=tk_root,
-                store=store,
-                history_store=logger,
-                reports_dir=self.reports_dir,
-                sync_mode=False,
+                root=tk_root, store=store, history_store=logger,
+                reports_dir=self.reports_dir, sync_mode=False,
             )
 
-            def pump_until_idle(timeout_s: float = 10.0) -> None:
+            def pump_until_idle(timeout_s=10.0):
                 deadline = time.time() + timeout_s
                 while app._is_busy and time.time() < deadline:
                     tk_root.update()
