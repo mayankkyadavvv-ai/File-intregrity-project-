@@ -13,7 +13,7 @@
     p { margin: 6px 0 9px 0; text-align: justify; }
     ul, ol { margin: 6px 0 10px 20px; padding-left: 8px; }
     li { margin-bottom: 4px; }
-    blockquote { background: #fef3c7; border-left: 4px solid #d97706; padding: 8px 12px; margin: 10px 0; font-size: 9.8pt; color: #78350f; }
+    blockquote { background: #eff6ff; border: 1px solid #bfdbfe; border-left: 4px solid #0284c7; border-radius: 6px; padding: 10px 14px; margin: 10px 0 12px 0; font-size: 9.8pt; color: #0f172a; page-break-inside: avoid; }
     code { font-family: Consolas, monospace; font-size: 9pt; background: #f1f5f9; padding: 1px 4px; border-radius: 3px; word-break: break-word; }
     pre { background: #0f172a; color: #e2e8f0; padding: 12px; border-radius: 6px; overflow-x: auto; font-size: 8.3pt; line-height: 1.35; page-break-inside: avoid; }
     pre code { background: transparent; color: inherit; padding: 0; font-size: inherit; }
@@ -25,7 +25,7 @@
     figure.shot { margin: 12px 0 16px 0; padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px; background: #f8fafc; text-align: center; page-break-inside: avoid; }
     figure.shot img { max-width: 100%; height: auto; border-radius: 4px; display: block; margin: 0 auto 6px auto; }
     figcaption { font-size: 9pt; color: #334155; font-weight: 600; }
-    a { color: #0369a1; text-decoration: none; }
+    a { color: #0369a1; text-decoration: underline; text-underline-offset: 2px; word-break: break-word; }
   </style>
 </head>
 <body>
@@ -39,6 +39,7 @@
 </ul>
 <p>File integrity monitoring (FIM) is a defensive cybersecurity control focused on verifying that stored files have not been tampered with, corrupted, or unexpectedly removed. Rather than comparing entire files byte-by-byte against duplicate backups (which wastes storage and leaks sensitive content), security engineers generate a fixed-size <strong>cryptographic hash digest</strong> (digital fingerprint) using <strong>SHA-256</strong>. Even a single bit flip—such as changing one character in a firewall rule or configuration parameter—produces a completely different 256-bit digest.</p>
 <p>This project implements an educational, transparent, and fully functional SHA-256 File-Integrity Verification application tailored for B.Tech Computer Science students and local lab environments.</p>
+<blockquote><strong>Complete Source Code (GitHub):</strong> <a href="https://github.com/mayankkyadavvv-ai/File-intregrity-project-">https://github.com/mayankkyadavvv-ai/File-intregrity-project-</a> — Publicly accessible repository containing all Python source modules (<a href="https://github.com/mayankkyadavvv-ai/File-intregrity-project-/tree/main/src"><code>src/</code></a>), automated tests (<a href="https://github.com/mayankkyadavvv-ai/File-intregrity-project-/tree/main/tests"><code>tests/</code></a>), PowerShell CLI script (<a href="https://github.com/mayankkyadavvv-ai/File-intregrity-project-/tree/main/scripts"><code>scripts/</code></a>), and sample lab files (<a href="https://github.com/mayankkyadavvv-ai/File-intregrity-project-/tree/main/sample_lab_files"><code>sample_lab_files/</code></a>).</blockquote>
 <h2>2. Problem Statement</h2>
 <p>In local lab and enterprise environments, critical files (such as security policies, application configurations, firewall rule files, and scripts) can be altered by accidental edits, unauthorized users, or malicious software. Without an integrity baseline and comparison mechanism:</p>
 <ol>
@@ -250,7 +251,7 @@
 <li>Absent → <code>FILE MISSING: Original file cannot be found.</code></li>
 <li>Locked/Directory → <code>VERIFICATION ERROR: Unable to read file.</code></li>
 </ul>
-<ol>
+<ol start="4">
 <li><strong>History Logging &amp; KPI Update:</strong> Every baseline save, baseline removal, and verification check appends a structured row to <code>data/activity_history.csv</code>, updating Dashboard KPIs and the searchable Activity History tab.</li>
 <li><strong>Report Export:</strong> Users can export single-file or batch verification reports in <code>.txt</code> or printable <code>.html</code> format inside <code>reports/</code> without overwriting earlier reports.</li>
 </ol>
@@ -265,20 +266,20 @@
 <li>Appends the original message length as a 64-bit big-endian integer, making the total length an exact multiple of <strong>512 bits</strong>.</li>
 <li>Splits the padded input into 512-bit blocks (<code>M^(1), M^(2), ..., M^(N)</code>).</li>
 </ul>
-<ol>
+<ol start="2">
 <li><strong>Initial Hash Values (<code>H0</code>–<code>H7</code>):</strong></li>
 </ol>
 <ul>
 <li>Initializes eight 32-bit working variables (<code>a, b, c, d, e, f, g, h</code>) using the fractional parts of the square roots of the first 8 prime numbers (<code>2, 3, 5, 7, 11, 13, 17, 19</code>).</li>
 </ul>
-<ol>
+<ol start="3">
 <li><strong>64-Round Compression Function:</strong></li>
 </ol>
 <ul>
 <li>Each 512-bit block expands into a 64-entry message schedule (<code>W_0 ... W_63</code>).</li>
 <li>Through <strong>64 iterative rounds</strong>, bitwise operations (<code>Ch</code>, <code>Maj</code>, <code>Σ0</code>, <code>Σ1</code>, right rotations, and modular 2<sup>32</sup> additions) mix the message words with 64 fixed round constants (<code>K_0 ... K_63</code>, derived from the cube roots of the first 64 primes).</li>
 </ul>
-<ol>
+<ol start="4">
 <li><strong>Final Output Digest:</strong></li>
 </ol>
 <ul>
@@ -292,16 +293,17 @@
 <li><strong>Collision Resistance:</strong> Computationally infeasible (2<sup>128</sup> work under birthday bound) to find two distinct files with the same SHA-256 hash—unlike broken <strong>MD5</strong> and <strong>SHA-1</strong>.</li>
 </ul>
 <h2>12. Implementation</h2>
-<p>The project source code is organized into clean, single-responsibility modules inside <code>src/</code> and <code>scripts/</code>:</p>
+<blockquote><strong>GitHub Repository:</strong> <a href="https://github.com/mayankkyadavvv-ai/File-intregrity-project-">https://github.com/mayankkyadavvv-ai/File-intregrity-project-</a><br><strong>Code Folders &amp; Entry Files:</strong> <a href="https://github.com/mayankkyadavvv-ai/File-intregrity-project-/tree/main/src">Application Source (<code>src/</code>)</a> | <a href="https://github.com/mayankkyadavvv-ai/File-intregrity-project-/tree/main/scripts">PowerShell Script (<code>scripts/</code>)</a> | <a href="https://github.com/mayankkyadavvv-ai/File-intregrity-project-/tree/main/tests">Unit Tests (<code>tests/</code>)</a> | <a href="https://github.com/mayankkyadavvv-ai/File-intregrity-project-/tree/main/sample_lab_files">Sample Files (<code>sample_lab_files/</code>)</a> | <a href="https://github.com/mayankkyadavvv-ai/File-intregrity-project-/blob/main/README.md"><code>README.md</code></a> | <a href="https://github.com/mayankkyadavvv-ai/File-intregrity-project-/blob/main/run_app.bat"><code>run_app.bat</code></a></blockquote>
+<p>The project source code is organized into clean, single-responsibility modules inside <code>src/</code> and <code>scripts/</code> (click any module name below to view the source file directly on GitHub):</p>
 <ul>
-<li><a href="file:///C:/Users/Lenovo/.gemini/antigravity/scratch/file-integrity-verifier/src/config.py">src/config.py</a>: Centralizes directory constants (<code>DATA_DIR</code>, <code>SAMPLE_FILES_DIR</code>, <code>REPORTS_DIR</code>), enforces <code>HASH_ALGORITHM = &quot;SHA256&quot;</code>, and defines standardized status constants.</li>
-<li><a href="file:///C:/Users/Lenovo/.gemini/antigravity/scratch/file-integrity-verifier/src/hasher.py">src/hasher.py</a>: Extracts read-only file metadata via <code>get_file_metadata()</code> and executes Windows PowerShell <code>Get-FileHash -LiteralPath $env:FIV_TARGET_FILE -Algorithm SHA256</code> inside <code>compute_sha256()</code>, validating the 64-character digest and rejecting weak algorithms (<code>MD5</code>, <code>SHA1</code>).</li>
-<li><a href="file:///C:/Users/Lenovo/.gemini/antigravity/scratch/file-integrity-verifier/src/baseline_store.py">src/baseline_store.py</a>: Manages <code>data/baselines.json</code> with Windows path-case normalization, self-monitoring prevention, atomic file writes (<code>tempfile</code> + <code>os.replace</code>), and explicit overwrite protection (<code>BaselineExistsError</code>).</li>
-<li><a href="file:///C:/Users/Lenovo/.gemini/antigravity/scratch/file-integrity-verifier/src/verifier.py">src/verifier.py</a>: Compares current SHA-256 hashes against stored baselines using <code>hmac.compare_digest()</code>, documents Expected vs. Unexpected change notes, and handles missing/unreadable files gracefully.</li>
-<li><a href="file:///C:/Users/Lenovo/.gemini/antigravity/scratch/file-integrity-verifier/src/history_logger.py">src/history_logger.py</a>: Logs all baseline and verification events to <code>data/activity_history.csv</code> and provides filtered queries and persistent KPI metrics.</li>
-<li><a href="file:///C:/Users/Lenovo/.gemini/antigravity/scratch/file-integrity-verifier/src/report_generator.py">src/report_generator.py</a>: Exports single-file and batch verification reports in <code>.txt</code> and escaped <code>.html</code> formats with non-colliding filenames.</li>
-<li><a href="file:///C:/Users/Lenovo/.gemini/antigravity/scratch/file-integrity-verifier/src/gui.py">src/gui.py</a>: Implements the 4-tab DPI-aware Tkinter desktop dashboard (<strong>Dashboard</strong>, <strong>Monitor &amp; Verify</strong>, <strong>Activity History</strong>, <strong>Security &amp; Guide</strong>) with thread-safe background execution (<code>threading</code> + <code>queue.Queue</code> + main-thread <code>root.after</code> polling) so the UI stays responsive.</li>
-<li><a href="file:///C:/Users/Lenovo/.gemini/antigravity/scratch/file-integrity-verifier/scripts/verify_lab_files.ps1">scripts/verify_lab_files.ps1</a>: Standalone PowerShell script demonstrating direct <code>Get-FileHash</code> execution and optional CSV export.</li>
+<li><a href="https://github.com/mayankkyadavvv-ai/File-intregrity-project-/blob/main/src/config.py">src/config.py</a>: Centralizes directory constants (<code>DATA_DIR</code>, <code>SAMPLE_FILES_DIR</code>, <code>REPORTS_DIR</code>), enforces <code>HASH_ALGORITHM = &quot;SHA256&quot;</code>, and defines standardized status constants.</li>
+<li><a href="https://github.com/mayankkyadavvv-ai/File-intregrity-project-/blob/main/src/hasher.py">src/hasher.py</a>: Extracts read-only file metadata via <code>get_file_metadata()</code> and executes Windows PowerShell <code>Get-FileHash -LiteralPath $env:FIV_TARGET_FILE -Algorithm SHA256</code> inside <code>compute_sha256()</code>, validating the 64-character digest and rejecting weak algorithms (<code>MD5</code>, <code>SHA1</code>).</li>
+<li><a href="https://github.com/mayankkyadavvv-ai/File-intregrity-project-/blob/main/src/baseline_store.py">src/baseline_store.py</a>: Manages <code>data/baselines.json</code> with Windows path-case normalization, self-monitoring prevention, atomic file writes (<code>tempfile</code> + <code>os.replace</code>), and explicit overwrite protection (<code>BaselineExistsError</code>).</li>
+<li><a href="https://github.com/mayankkyadavvv-ai/File-intregrity-project-/blob/main/src/verifier.py">src/verifier.py</a>: Compares current SHA-256 hashes against stored baselines using <code>hmac.compare_digest()</code>, documents Expected vs. Unexpected change notes, and handles missing/unreadable files gracefully.</li>
+<li><a href="https://github.com/mayankkyadavvv-ai/File-intregrity-project-/blob/main/src/history_logger.py">src/history_logger.py</a>: Logs all baseline and verification events to <code>data/activity_history.csv</code> and provides filtered queries and persistent KPI metrics.</li>
+<li><a href="https://github.com/mayankkyadavvv-ai/File-intregrity-project-/blob/main/src/report_generator.py">src/report_generator.py</a>: Exports single-file and batch verification reports in <code>.txt</code> and escaped <code>.html</code> formats with non-colliding filenames.</li>
+<li><a href="https://github.com/mayankkyadavvv-ai/File-intregrity-project-/blob/main/src/gui.py">src/gui.py</a>: Implements the 4-tab DPI-aware Tkinter desktop dashboard (<strong>Dashboard</strong>, <strong>Monitor &amp; Verify</strong>, <strong>Activity History</strong>, <strong>Security &amp; Guide</strong>) with thread-safe background execution (<code>threading</code> + <code>queue.Queue</code> + main-thread <code>root.after</code> polling) so the UI stays responsive.</li>
+<li><a href="https://github.com/mayankkyadavvv-ai/File-intregrity-project-/blob/main/scripts/verify_lab_files.ps1">scripts/verify_lab_files.ps1</a>: Standalone PowerShell script demonstrating direct <code>Get-FileHash</code> execution and optional CSV export.</li>
 </ul>
 <h2>13. Screenshots</h2>
 <p>All screenshots below were captured from actual executions of the application and rendered HTML reports during live verification testing:</p>
@@ -359,8 +361,8 @@
 </tr>
 </tbody></table>
 <h3>14.2 Automated Unit &amp; Integration Test Suite Summary</h3>
-<p>Running <code>python -m unittest discover -s tests -v</code> executed <strong>42 automated tests</strong> across 7 test modules (<code>test_structure.py</code> through <code>test_edge_cases.py</code>), covering NIST SHA-256 vectors (<code>&quot;abc&quot;</code> and 0-byte empty file), special filename characters, avalanche behavior, MD5/SHA-1 rejection, read-only timestamp preservation, baseline overwrite protection, missing/unreadable error handling, persistent CSV reload, non-overwriting report generation, and sync/async Tkinter GUI workflows. All <strong>42/42 tests passed (<code>OK</code>)</strong>.</p>
-<p><em>(Detailed 12-row test case matrix is also archived in <code>docs/TEST_CASES_AND_RESULTS.md</code>.)</em></p>
+<p>Running <code>python -m unittest discover -s tests -v</code> executed <strong>42 automated tests</strong> across 7 test modules (<a href="https://github.com/mayankkyadavvv-ai/File-intregrity-project-/blob/main/tests/test_structure.py"><code>test_structure.py</code></a> through <a href="https://github.com/mayankkyadavvv-ai/File-intregrity-project-/blob/main/tests/test_edge_cases.py"><code>test_edge_cases.py</code></a> in <a href="https://github.com/mayankkyadavvv-ai/File-intregrity-project-/tree/main/tests"><code>tests/</code></a>), covering NIST SHA-256 vectors (<code>&quot;abc&quot;</code> and 0-byte empty file), special filename characters, avalanche behavior, MD5/SHA-1 rejection, read-only timestamp preservation, baseline overwrite protection, missing/unreadable error handling, persistent CSV reload, non-overwriting report generation, and sync/async Tkinter GUI workflows. All <strong>42/42 tests passed (<code>OK</code>)</strong>.</p>
+<p>*(Detailed 12-row test case matrix is archived in <a href="https://github.com/mayankkyadavvv-ai/File-intregrity-project-/blob/main/docs/TEST_CASES_AND_RESULTS.md"><code>docs/TEST_CASES_AND_RESULTS.md</code></a>.)*</p>
 <h2>15. Advantages</h2>
 <ul>
 <li><strong>Strong Cryptographic Guarantee:</strong> Relies exclusively on SHA-256 via Windows PowerShell <code>Get-FileHash</code>, avoiding weak MD5/SHA-1 hashes.</li>
@@ -387,10 +389,11 @@
 <p>This project successfully designed, implemented, tested, and documented a complete cybersecurity solution for <strong>File-Integrity Verification Using Cryptographic Hashing (SHA-256)</strong> aligned with ABES Engineering College Project No. 14. By combining Windows PowerShell&#x27;s trusted <code>Get-FileHash</code> utility with a modular Python desktop dashboard, isolated JSON baseline storage, persistent CSV audit history, Expected vs. Unexpected change classification, and printable verification reports, the system reliably detects intact, modified, and missing files while preserving user data safety. All practical lab demonstrations and 42 automated tests passed without error.</p>
 <h2>19. References</h2>
 <ol>
-<li>National Institute of Standards and Technology (NIST), <em>FIPS PUB 180-4: Secure Hash Standard (SHS)</em>, U.S. Department of Commerce, August 2015. https://csrc.nist.gov/publications/detail/fips/180-4/final</li>
-<li>Microsoft Learn, <em><code>Get-FileHash</code> (<code>Microsoft.PowerShell.Utility</code>) Official PowerShell Documentation</em>. https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/get-filehash</li>
-<li>Python Software Foundation, <em>Python 3.14 Standard Library Documentation (<code>hashlib</code>, <code>hmac</code>, <code>tkinter</code>, <code>json</code>, <code>csv</code>)</em>. https://docs.python.org/3/library/</li>
+<li>National Institute of Standards and Technology (NIST), <em>FIPS PUB 180-4: Secure Hash Standard (SHS)</em>, U.S. Department of Commerce, August 2015. <a href="https://csrc.nist.gov/publications/detail/fips/180-4/final">https://csrc.nist.gov/publications/detail/fips/180-4/final</a></li>
+<li>Microsoft Learn, <em><code>Get-FileHash</code> (<code>Microsoft.PowerShell.Utility</code>) Official PowerShell Documentation</em>. <a href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/get-filehash">https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/get-filehash</a></li>
+<li>Python Software Foundation, <em>Python 3.14 Standard Library Documentation (<code>hashlib</code>, <code>hmac</code>, <code>tkinter</code>, <code>json</code>, <code>csv</code>)</em>. <a href="https://docs.python.org/3/library/">https://docs.python.org/3/library/</a></li>
 <li>ABES Engineering College, Department of Computer Science &amp; Engineering, <em>Cybersecurity Project Catalog — Project No. 14: File-Integrity Verification</em>.</li>
+<li>Project Source Code (GitHub): <a href="https://github.com/mayankkyadavvv-ai/File-intregrity-project-">https://github.com/mayankkyadavvv-ai/File-intregrity-project-</a></li>
 </ol>
   </div>
 </body>
