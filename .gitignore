@@ -1,0 +1,26 @@
+# Python virtual environments
+.venv/
+venv/
+env/
+
+# Python bytecode & cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+
+# Local runtime data, generated reports, and stage snapshots
+# Keep empty directory placeholders so structure tests pass on a fresh clone
+data/*
+!data/.gitkeep
+reports/*
+!reports/.gitkeep
+backups/*
+!backups/.gitkeep
+
+# OS / Editor clutter
+Thumbs.db
+Desktop.ini
+.DS_Store
+.vscode/

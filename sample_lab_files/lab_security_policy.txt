@@ -1,0 +1,5 @@
+ABES Engineering College - Cybersecurity Lab Policy (Sample File)
+Document ID: LAB-SEC-01
+Access Control: Least Privilege Enabled
+Hashing Standard: SHA-256 Only (MD5 and SHA-1 Disabled)
+Review Cycle: Monthly Authorized Audit

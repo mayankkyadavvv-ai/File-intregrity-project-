@@ -1,0 +1,4 @@
+Critical Incident Response Checklist (Sample File)
+1. Preserve system logs before cleanup.
+2. Verify SHA-256 baselines from isolated storage.
+3. Isolate affected lab workstation from network.

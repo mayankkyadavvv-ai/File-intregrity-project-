@@ -1,0 +1,1 @@
+# Keeps data/ present in Git while runtime baselines.json and activity_history.csv remain ignored.

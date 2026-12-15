@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>File-Integrity Verification Using SHA-256 — Monochrome Lab Summary</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 15mm 14mm 15mm 14mm;
+    }
+    * {
+      box-sizing: border-box;
+      color: #000000 !important;
+      background: #ffffff !important;
+    }
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      font-size: 10pt;
+      line-height: 1.4;
+      margin: 0;
+      padding: 0;
+      background: #ffffff;
+      color: #000000;
+    }
+    .page {
+      max-width: 780px;
+      margin: 0 auto;
+      background: #ffffff;
+    }
+    .header {
+      border-bottom: 2px solid #000000;
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+    }
+    h1 {
+      font-size: 15pt;
+      margin: 0 0 3px 0;
+      font-weight: 700;
+    }
+    .subtitle {
+      font-size: 9.5pt;
+      margin: 0;
+    }
+    h2 {
+      font-size: 11pt;
+      margin: 14px 0 6px 0;
+      padding-bottom: 2px;
+      border-bottom: 1px solid #000000;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    p {
+      margin: 4px 0 8px 0;
+    }
+    ul {
+      margin: 4px 0 8px 18px;
+      padding: 0;
+    }
+    li {
+      margin-bottom: 5px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0 10px 0;
+      font-size: 8.5pt;
+    }
+    th, td {
+      border: 1px solid #000000;
+      padding: 5px 6px;
+      text-align: left;
+      vertical-align: top;
+      background: #ffffff;
+      color: #000000;
+    }
+    th {
+      font-weight: 700;
+    }
+    .hash {
+      font-family: Consolas, monospace;
+      font-size: 7pt;
+      word-break: break-all;
+      line-height: 1.25;
+    }
+    code {
+      font-family: Consolas, monospace;
+      font-size: 8.8pt;
+      border: 1px solid #888888;
+      padding: 0 3px;
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="header">
+      <h1>File-Integrity Verification Using Cryptographic Hashing (SHA-256)</h1>
+      <p class="subtitle">ABES Engineering College | B.Tech CSE (Cybersecurity Project No. 14) | Monochrome Summary</p>
+    </div>
+
+    <h2>1. Task Objective &amp; Hashing Utility</h2>
+    <p>
+      Used Windows PowerShell <code>Get-FileHash -Algorithm SHA256</code> (integrated with a Python <code>tkinter</code> desktop app) to record baseline SHA-256 hashes of selected lab files, compare subsequent hashes, and document whether detected changes were expected or unexpected.
+    </p>
+
+    <h2>2. Lab File Hash Comparison &amp; Change Documentation</h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 17%;">Lab File</th>
+          <th style="width: 28%;">Original Baseline SHA-256</th>
+          <th style="width: 28%;">Current SHA-256</th>
+          <th style="width: 27%;">Result &amp; 1–2 Line Explanation</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>lab_security_policy.txt</strong><br>(225 bytes)</td>
+          <td><div class="hash">161852A80539EEBCC05A3C21DBD4503723282B5275FE4CBB589BA6E2B6FA5C5F</div></td>
+          <td><div class="hash">161852A80539EEBCC05A3C21DBD4503723282B5275FE4CBB589BA6E2B6FA5C5F</div></td>
+          <td><strong>INTEGRITY VERIFIED</strong><br>No change detected; current digest matches the approved baseline identically.</td>
+        </tr>
+        <tr>
+          <td><strong>app_settings.ini</strong><br>(110 bytes)</td>
+          <td><div class="hash">9A90CC4FA53E03C5D8EB03CB37B39DF84C3ED441D5FD15B50F814178502E6DB9</div></td>
+          <td><div class="hash">60EA54F9FDF3622E78DA5B862C983CFA5C249BBBB029AEED52672AC180148175</div></td>
+          <td><strong>FILE MODIFIED (Expected)</strong><br>Expected change from authorized update (<code>Version=1.0.1</code>, <code>SessionTimeoutMinutes=10</code>).</td>
+        </tr>
+        <tr>
+          <td><strong>firewall_rules.conf</strong><br>(154 &rarr; 152 bytes)</td>
+          <td><div class="hash">683906A80B00C22E7EFCD387C81B4E60F0BDD97CAC952EB7B29CE70D08759169</div></td>
+          <td><div class="hash">9081462FD923010545CA9F55DDD61BB85A303C25D8A5B1B56EEA6088D099A5B1</div></td>
+          <td><strong>FILE MODIFIED (Unexpected)</strong><br>Unexpected tampering: unauthorized edit enabled <code>ALLOW_TELNET=TRUE</code> and <code>ALLOW_GUEST_RDP=TRUE</code>.</td>
+        </tr>
+        <tr>
+          <td><strong>incident_backup_list.txt</strong><br>(192 bytes)</td>
+          <td><div class="hash">2985C0078874DFAF5F4B43E9CD267B3C8907A007F2956A42B89BEA8B01B1B3F8</div></td>
+          <td><div class="hash">N/A (File Missing)</div></td>
+          <td><strong>FILE MISSING (Unexpected)</strong><br>Unexpected absence: file was moved and renamed to <code>archived/incident_backup_list_renamed.txt</code>.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>3. Implemented System Components</h2>
+    <ul>
+      <li><strong>Hashing Engine (<code>src/hasher.py</code>, <code>scripts/verify_lab_files.ps1</code>):</strong> Computes read-only SHA-256 digests via <code>Get-FileHash</code> and explicitly blocks weak algorithms (MD5, SHA-1).</li>
+      <li><strong>Isolated Baseline &amp; History (<code>data/baselines.json</code>, <code>data/activity_history.csv</code>):</strong> Stores baselines separately from monitored files with overwrite confirmation and logs all checks.</li>
+      <li><strong>Verifier, Reports &amp; GUI (<code>src/verifier.py</code>, <code>src/report_generator.py</code>, <code>src/gui.py</code>):</strong> Compares hashes in constant time, captures Expected vs. Unexpected notes, and exports reports via a 4-tab desktop UI.</li>
+    </ul>
+
+    <h2>4. Security Notes &amp; Verification Summary</h2>
+    <ul>
+      <li><strong>Security Principle:</strong> SHA-256 detects <em>whether</em> a file changed, not <em>who</em> modified it; baselines must be protected separately against unauthorized edits.</li>
+      <li><strong>Verification Status:</strong> All 42 automated unit/GUI tests (<code>python -m unittest discover -s tests</code>), the PowerShell CLI script, and all 4 lab demonstrations passed.</li>
+    </ul>
+  </div>
+</body>
+</html>
